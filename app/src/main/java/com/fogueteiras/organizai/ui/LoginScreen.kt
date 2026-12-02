@@ -1,5 +1,5 @@
-// O que faz: Tela de login interativa conectada ao LoginViewModel, permitindo autenticação e tratamento de erros.
-// Por que existe: Fornece a interface visual de entrada para estudantes e administradores no Organizaí.
+// O que faz: Tela de login interativa conectada ao LoginViewModel, com botões de acesso rápido para contas de teste.
+// Por que existe: Fornece a interface visual de entrada e atalhos práticos para teste imediato.
 // O que quebra se sumir: Os usuários não conseguem inserir credenciais nem acessar o aplicativo.
 
 package com.fogueteiras.organizai.ui
@@ -49,8 +49,50 @@ fun LoginScreen(
                 text = "Seu companheiro de estudos",
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.padding(bottom = 32.dp)
+                modifier = Modifier.padding(bottom = 24.dp)
             )
+
+            // Acesso Rápido para Teste
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("⚡ Acesso Rápido para Teste", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                email = "teste@organizai.com"
+                                password = "123"
+                                viewModel.login(email, password)
+                            },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+                        ) {
+                            Text("Aluno Teste", fontSize = 13.sp)
+                        }
+                        Button(
+                            onClick = {
+                                email = "admin@organizai.com"
+                                password = "admin123"
+                                viewModel.login(email, password)
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Admin", fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
 
             OutlinedTextField(
                 value = email,
