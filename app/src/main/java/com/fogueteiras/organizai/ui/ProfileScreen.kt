@@ -1,3 +1,7 @@
+// O que faz: Exibe a tela de perfil do usuário com opções de conta, notificações e saída.
+// Por que existe: Permite ao estudante gerenciar suas informações e preferências pessoais no Organizaí.
+// O que quebra se sumir: A navegação do perfil do usuário e as configurações de conta deixam de existir.
+
 package com.fogueteiras.organizai.ui
 
 import androidx.compose.foundation.background
@@ -46,7 +50,7 @@ fun ProfileScreen() {
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Avatar / Foto de Perfil
@@ -73,16 +77,18 @@ fun ProfileScreen() {
             Spacer(modifier = Modifier.height(32.dp))
 
             // Opções de Configuração
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ProfileOption(icon = Icons.Default.Settings, title = "Configurações da Conta")
                 ProfileOption(icon = Icons.Default.Notifications, title = "Lembretes e Notificações")
                 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                 
-                // Botão Sair
+                // Botão Sair com altura mínima de 48dp
                 TextButton(
                     onClick = { /* Logout */ },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
                     Row(
@@ -91,7 +97,7 @@ fun ProfileScreen() {
                     ) {
                         Icon(Icons.Default.ExitToApp, contentDescription = null)
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text("Sair da conta", fontWeight = FontWeight.SemiBold)
+                        Text("Sair da conta", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                     }
                 }
             }
@@ -104,7 +110,8 @@ fun ProfileOption(icon: ImageVector, title: String) {
     Surface(
         onClick = { /* Navegar */ },
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
@@ -116,7 +123,7 @@ fun ProfileOption(icon: ImageVector, title: String) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.width(16.dp))
-                Text(text = title, fontWeight = FontWeight.Medium)
+                Text(text = title, fontWeight = FontWeight.Medium, fontSize = 16.sp)
             }
             Icon(Icons.Default.ArrowForwardIos, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.Gray)
         }
