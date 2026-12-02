@@ -1,3 +1,7 @@
+// O que faz: Container principal de navegação por abas do Organizaí (Início, Calendário, Materiais, Perfil).
+// Por que existe: Organiza a navegação inferior do app após a autenticação bem-sucedida.
+// O que quebra se sumir: A navegação principal entre as telas do app deixa de funcionar.
+
 package com.fogueteiras.organizai.ui
 
 import androidx.compose.foundation.layout.Box
@@ -12,13 +16,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fogueteiras.organizai.TaskViewModel
+import com.fogueteiras.organizai.data.User
 
 @Composable
-fun MainContainerScreen(viewModel: TaskViewModel = viewModel()) {
+fun MainContainerScreen(
+    viewModel: TaskViewModel = viewModel(),
+    currentUser: User? = null,
+    onLogout: () -> Unit = {}
+) {
     var selectedItem by remember { mutableIntStateOf(0) }
     val items = listOf("Início", "Calendário", "Materiais", "Perfil")
     val icons = listOf(
@@ -45,22 +53,13 @@ fun MainContainerScreen(viewModel: TaskViewModel = viewModel()) {
             }
         }
     ) { innerPadding ->
-        // Aqui simulamos a troca de telas baseada no clique
         Box(modifier = Modifier.padding(innerPadding)) {
             when (selectedItem) {
                 0 -> HomeScreen(viewModel)
                 1 -> CalendarScreen(viewModel)
                 2 -> SubjectsScreen()
-                3 -> ProfileScreen()
+                3 -> ProfileScreen(currentUser = currentUser, onLogout = onLogout)
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun MainContainerPreview() {
-    MaterialTheme {
-        MainContainerScreen()
     }
 }

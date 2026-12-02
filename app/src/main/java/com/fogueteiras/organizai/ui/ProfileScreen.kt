@@ -35,10 +35,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fogueteiras.organizai.data.User
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen() {
+fun ProfileScreen(
+    currentUser: User? = null,
+    onLogout: () -> Unit = {}
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -71,8 +75,9 @@ fun ProfileScreen() {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(text = "Tharsila Caroline", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text(text = "tharsila@email.com", fontSize = 14.sp, color = Color.Gray)
+            Text(text = currentUser?.nome ?: "Tharsila Caroline", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(text = currentUser?.email ?: "tharsila@email.com", fontSize = 14.sp, color = Color.Gray)
+            Text(text = "Perfil: ${currentUser?.tipoUsuario ?: "COMUM"}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -83,9 +88,9 @@ fun ProfileScreen() {
                 
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                 
-                // Botão Sair com altura mínima de 48dp
+                // Botão Sair
                 TextButton(
-                    onClick = { /* Logout */ },
+                    onClick = onLogout,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
@@ -127,13 +132,5 @@ fun ProfileOption(icon: ImageVector, title: String) {
             }
             Icon(Icons.Default.ArrowForwardIos, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.Gray)
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ProfileScreenPreview() {
-    MaterialTheme {
-        ProfileScreen()
     }
 }
