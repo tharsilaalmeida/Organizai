@@ -1,6 +1,6 @@
-// O que faz: Realiza o seed do administrador principal caso nenhum usuário administrador exista no banco.
-// Por que existe: Garante que o sistema sempre tenha um administrador inicial configurado de forma segura na primeira execução.
-// O que quebra se sumir: O sistema pode ficar sem contas administrativas iniciais.
+// O que faz: Realiza o seed do administrador principal e de uma conta de teste caso não existam no banco.
+// Por que existe: Garante que o sistema sempre tenha contas iniciais prontas para uso imediato.
+// O que quebra se sumir: O sistema pode ficar sem contas iniciais para login rápido.
 
 package com.fogueteiras.organizai.data.repository
 
@@ -23,6 +23,19 @@ class AdminSeed(private val userDao: UserDao) {
                 ativo = true
             )
             userDao.insertUser(adminUser)
+        }
+
+        val hasTestUser = users.any { it.email == "teste@organizai.com" }
+        if (!hasTestUser) {
+            val testUser = User(
+                uid = "test_user_uid",
+                nome = "Estudante Teste",
+                email = "teste@organizai.com",
+                senhaHash = "123",
+                tipoUsuario = TipoUsuario.COMUM,
+                ativo = true
+            )
+            userDao.insertUser(testUser)
         }
     }
 }
