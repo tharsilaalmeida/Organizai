@@ -1,5 +1,5 @@
-// O que faz: Define o banco de dados Room do Organizaí (tabelas Task e Subject).
-// Por que existe: Gerencia a persistência local offline dos dados do app.
+// O que faz: Define o banco de dados Room do Organizaí (tabelas Task, Subject e User).
+// Por que existe: Gerencia a persistência local offline dos dados do app incluindo usuários.
 // O que quebra se sumir: O acesso ao banco de dados Room falha e os dados não são salvos.
 
 package com.fogueteiras.organizai.data.local
@@ -10,10 +10,12 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.fogueteiras.organizai.data.Subject
 import com.fogueteiras.organizai.data.Task
+import com.fogueteiras.organizai.data.User
 
-@Database(entities = [Task::class, Subject::class], version = 2, exportSchema = false)
+@Database(entities = [Task::class, Subject::class, User::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun organizaiDao(): OrganizaiDao
+    abstract fun userDao(): UserDao
 
     companion object {
         @Volatile
