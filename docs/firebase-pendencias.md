@@ -5,10 +5,11 @@ Este documento detalha o que está estruturado e o passo a passo necessário par
 ## O que já está pronto
 - **Abstrações de Arquitetura:** As interfaces `AuthDataSource` e `UsuarioRemoteDataSource` separam a lógica de negócios da implementação de banco de dados ou nuvem.
 - **Modelo de Dados:** A entidade `User` possui os campos padrão (`uid`, `nome`, `email`, `senhaHash`, `tipoUsuario`, `ativo`, `dataCriacao`), perfeitamente compatíveis com a futura coleção `usuarios` do Firestore.
+- **Fluxo de Login & ViewModel:** `LoginViewModel` e `LoginScreen` consomem diretamente a interface `AuthDataSource`, permitindo transição transparente.
 
 ---
 
-## Passo a Passo para Integrar o Firebase
+## Passo a Passo para Integrar o Firebase Auth & Firestore
 
 1. **Adicionar o Google Services e dependências no Gradle (`app/build.gradle`):**
    ```groovy
@@ -23,10 +24,10 @@ Este documento detalha o que está estruturado e o passo a passo necessário par
 2. **Adicionar o arquivo de configuração:**
    - Colocar o `google-services.json` fornecido pelo administrador/responsável na pasta `app/`.
 3. **Criar novas implementações:**
-   - Criar `FirebaseAuthDataSource` implementando `AuthDataSource`.
-   - Criar `FirestoreUsuarioRemoteDataSource` implementando `UsuarioRemoteDataSource`.
-4. **Injeção de Dependências:**
-   - Trocar as instâncias locais (`LocalAuthDataSource`, `LocalUsuarioRemoteDataSource`) pelas instâncias do Firebase no container de dependências ou Factory, sem alterar nenhuma linha nas telas (`UI`) ou `ViewModels`.
+   - Criar `FirebaseAuthDataSource` implementando `AuthDataSource` usando `FirebaseAuth.getInstance()`.
+   - Criar `FirestoreUsuarioRemoteDataSource` implementando `UsuarioRemoteDataSource` usando `FirebaseFirestore.getInstance()`.
+4. **Injeção de Dependências / Factory:**
+   - Substituir as instâncias de `LocalAuthDataSource` pelas de `FirebaseAuthDataSource` na ViewModel Factory ou container de DI.
 
 ---
 
