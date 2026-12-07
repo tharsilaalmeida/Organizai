@@ -1,6 +1,6 @@
-// O que faz: Gerencia o estado e as operações de tarefas aplicando os quatro estados (Carregando, Vazio, Erro, Sucesso) e suporte a descrição.
-// Por que existe: Separa a lógica de negócios da UI e gerencia persistência de tarefas com descrição detalhada.
-// O que quebra se sumir: A ViewModel deixa de gerenciar o salvamento de tarefas com descrição e estados da UI.
+// O que faz: Gerencia o estado e as operações de tarefas aplicando os quatro estados (Carregando, Vazio, Erro, Sucesso), pin e descrição.
+// Por que existe: Separa a lógica de negócios da UI e gerencia persistência de tarefas fixadas e detalhes.
+// O que quebra se sumir: A ViewModel deixa de gerenciar o pin de tarefas e os estados da UI.
 
 package com.fogueteiras.organizai
 
@@ -53,6 +53,16 @@ class TaskViewModel(private val organizaiDao: OrganizaiDao) : ViewModel() {
         }
     }
 
+    fun togglePinTask(task: Task) {
+        viewModelScope.launch {
+            try {
+                organizaiDao.updateTask(task.copy(isPinned = !task.isPinned))
+            } catch (e: Exception) {
+                _estado.value = UiState.Erro("Não foi possível carregar os dados. Tente novamente.")
+            }
+        }
+    }
+
     fun addTask(title: String, description: String, subject: String, color: Color) {
         viewModelScope.launch {
             try {
@@ -62,6 +72,7 @@ class TaskViewModel(private val organizaiDao: OrganizaiDao) : ViewModel() {
                     subject = subject,
                     dueDate = "2026-10-10",
                     isCompleted = false,
+                    isPinned = false,
                     colorHex = color.toArgb()
                 )
                 organizaiDao.insertTask(newTask)

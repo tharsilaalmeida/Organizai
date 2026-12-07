@@ -1,6 +1,6 @@
-// O que faz: Exibe os detalhes completos de uma tarefa, com opções de editar, excluir e fixar no topo.
-// Por que existe: Permite ao estudante revisar anotações detalhadas e gerenciar o estado da tarefa.
-// O que quebra se sumir: A tela de detalhes e gerenciamento de tarefas individuais deixa de existir.
+// O que faz: Exibe os detalhes completos de uma tarefa, com opções de editar, excluir e fixar no topo conectado ao ViewModel.
+// Por que existe: Permite ao estudante revisar anotações detalhadas e gerenciar o estado persistido da tarefa.
+// O que quebra se sumir: A tela de detalhes e gerenciamento de tarefas individuais deixa de funcionar.
 
 package com.fogueteiras.organizai.ui
 
@@ -29,8 +29,6 @@ fun TaskDetailScreen(
     onBack: () -> Unit,
     onEdit: (Task) -> Unit
 ) {
-    var isPinned by remember { mutableStateOf(false) }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -41,11 +39,11 @@ fun TaskDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { isPinned = !isPinned }) {
+                    IconButton(onClick = { viewModel.togglePinTask(task) }) {
                         Icon(
                             Icons.Default.PushPin,
                             contentDescription = "Fixar no topo",
-                            tint = if (isPinned) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                            tint = if (task.isPinned) MaterialTheme.colorScheme.primary else LocalContentColor.current
                         )
                     }
                     IconButton(onClick = {
@@ -72,7 +70,7 @@ fun TaskDetailScreen(
                 .fillMaxSize()
                 .padding(24.dp)
         ) {
-            if (isPinned) {
+            if (task.isPinned) {
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(8.dp),
