@@ -1,3 +1,7 @@
+// O que faz: DAO do Room para operações de banco de dados do Organizaí (Tarefas ordenadas por fixação e Matérias).
+// Por que existe: Fornece acesso estruturado e ordenado às consultas de tarefas e disciplinas.
+// O que quebra se sumir: As consultas de dados no banco Room deixam de funcionar.
+
 package com.fogueteiras.organizai.data.local
 
 import androidx.room.*
@@ -7,8 +11,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface OrganizaiDao {
-    // Tasks
-    @Query("SELECT * FROM tasks ORDER BY dueDate ASC")
+    // Tasks ordenadas por pin (isPinned DESC) e data
+    @Query("SELECT * FROM tasks ORDER BY isPinned DESC, dueDate ASC")
     fun getAllTasks(): Flow<List<Task>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

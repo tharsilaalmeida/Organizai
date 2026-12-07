@@ -1,3 +1,7 @@
+// O que faz: Representa entidades do banco de dados Room (Subject e Task com suporte a fixação no topo).
+// Por que existe: Define o modelo de dados persistido localmente no app Organizaí.
+// O que quebra se sumir: O mapeamento das tabelas do banco de dados Room deixa de funcionar.
+
 package com.fogueteiras.organizai.data
 
 import androidx.room.Entity
@@ -25,5 +29,6 @@ data class Task(
     val subject: String,
     val dueDate: String,
     val isCompleted: Boolean = false,
+    val isPinned: Boolean = false,
     val colorHex: Int = 0xFF81C784.toInt()
 )
