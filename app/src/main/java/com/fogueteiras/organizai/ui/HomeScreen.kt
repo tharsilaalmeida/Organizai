@@ -1,5 +1,5 @@
-// O que faz: Exibe a tela principal/painel do Organizaí com banner interativo de estudos, descrição formatada e alarme de notificação.
-// Por que existe: Oferece uma experiência interativa rica, formatação de tópicos/subtópicos e gerenciamento de tarefas.
+// O que faz: Exibe a tela principal/painel do Organizaí com banner interativo de estudos, descrição com formatação WhatsApp (B, I, U) e alarme de notificação.
+// Por que existe: Oferece uma experiência interativa rica, formatação estilo WhatsApp e gerenciamento de tarefas.
 // O que quebra se sumir: A interface principal e os recursos interativos do painel deixam de funcionar.
 
 package com.fogueteiras.organizai.ui
@@ -24,6 +24,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -266,11 +270,11 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, String, Col
                     singleLine = true
                 )
 
-                // Descrição com Formatação Simples (Sem limite de caracteres)
+                // Descrição com Formatação Estilo WhatsApp (Sem limite de caracteres)
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Descrição / Anotações (Sem limite de caracteres)") },
+                    label = { Text("Descrição (*negrito*, _itálico_, -sublinhado-)") },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -278,16 +282,34 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, String, Col
                     maxLines = Int.MAX_VALUE
                 )
 
-                // Toolbar de Formatação Simples
+                // Botões pequenininhos estilo logo (B, I, U)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AssistChip(onClick = { description += "\n• " }, label = { Text("• Tópico") })
-                    AssistChip(onClick = { description += "\n    - " }, label = { Text("- Sub") })
-                    AssistChip(onClick = { description += "**Negrito**" }, label = { Text("Negrito") })
-                    AssistChip(onClick = { description += "*Itálico*" }, label = { Text("Itálico") })
-                    AssistChip(onClick = { description += "<u>Sublinhado</u>" }, label = { Text("Sublinhado") })
+                    Text("Formatar:", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                    FilledTonalIconButton(
+                        onClick = { description += "*texto*" },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Text("B", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+
+                    FilledTonalIconButton(
+                        onClick = { description += "_texto_" },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Text("I", fontStyle = FontStyle.Italic, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
+
+                    FilledTonalIconButton(
+                        onClick = { description += "-texto-" },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Text("U", textDecoration = TextDecoration.Underline, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
 
                 Text("Selecione a Matéria:", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
@@ -341,6 +363,36 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, String, Col
             }
         }
     )
+}
+
+fun parseWhatsAppStyle(text: String): AnnotatedString {
+    return buildAnnotatedString {
+        var currentIndex = 0
+        val regex = "(\\*[^\\*]+\\*)|(_[^_]+_)|(-[^-]+-)".toRegex()
+        val matches = regex.findAll(text)
+        for (match in matches) {
+            val range = match.range
+            if (range.first > currentIndex) {
+                append(text.substring(currentIndex, range.first))
+            }
+            val matchedText = match.value
+            val innerText = matchedText.substring(1, matchedText.length - 1)
+            pushStyle(
+                when {
+                    matchedText.startsWith("*") -> SpanStyle(fontWeight = FontWeight.Bold)
+                    matchedText.startsWith("_") -> SpanStyle(fontStyle = FontStyle.Italic)
+                    matchedText.startsWith("-") -> SpanStyle(textDecoration = TextDecoration.Underline)
+                    else -> SpanStyle()
+                }
+            )
+            append(innerText)
+            pop()
+            currentIndex = range.last + 1
+        }
+        if (currentIndex < text.length) {
+            append(text.substring(currentIndex))
+        }
+    }
 }
 
 @SuppressLint("MissingPermission")
@@ -402,7 +454,12 @@ fun HomeTaskItem(task: Task, onToggle: () -> Unit) {
                     Text(task.subject, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (task.description.isNotBlank()) {
                         Spacer(modifier = Modifier.height(2.dp))
-                        Text(task.description, fontSize = 12.sp, color = Color.Gray, maxLines = 2)
+                        Text(
+                            text = parseWhatsAppStyle(task.description),
+                            fontSize = 12.sp,
+                            color = Color.Gray,
+                            maxLines = 2
+                        )
                     }
                 }
             }
