@@ -1,20 +1,29 @@
-// O que faz: Tela de login interativa conectada ao LoginViewModel, com botões de acesso rápido para contas de teste.
-// Por que existe: Fornece a interface visual de entrada e atalhos práticos para teste imediato.
-// O que quebra se sumir: Os usuários não conseguem inserir credenciais nem acessar o aplicativo.
+// O que faz: Tela de login com design moderno Material 3, ícones, campos estilizados e atalhos de teste rápido.
+// Por que existe: Oferece uma experiência de boas-vindas agradável e intuitiva para estudantes.
+// O que quebra se sumir: A interface de autenticação do usuário deixa de existir.
 
 package com.fogueteiras.organizai.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.fogueteiras.organizai.R
 import com.fogueteiras.organizai.data.User
 
 @Composable
@@ -38,36 +47,60 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            // Logo / Ícone de Estudos
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.School,
+                    contentDescription = null,
+                    modifier = Modifier.size(44.dp),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             Text(
-                text = "Organizaí",
-                fontSize = 42.sp,
+                text = stringResource(R.string.app_name),
+                fontSize = 36.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.primary
             )
             
             Text(
-                text = "Seu companheiro de estudos",
-                fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.secondary,
+                text = stringResource(R.string.slogan),
+                fontSize = 15.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 24.dp)
             )
 
-            // Acesso Rápido para Teste
+            // Card de Acesso Rápido para Teste
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+                    .padding(bottom = 16.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
             ) {
                 Column(
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("⚡ Acesso Rápido para Teste", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        stringResource(R.string.acesso_rapido),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Button(
                             onClick = {
@@ -75,10 +108,13 @@ fun LoginScreen(
                                 password = "123"
                                 viewModel.login(email, password)
                             },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp),
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                         ) {
-                            Text("Aluno Teste", fontSize = 13.sp)
+                            Text(stringResource(R.string.aluno_teste), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                         Button(
                             onClick = {
@@ -86,9 +122,12 @@ fun LoginScreen(
                                 password = "admin123"
                                 viewModel.login(email, password)
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp),
+                            shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Admin", fontSize = 13.sp)
+                            Text(stringResource(R.string.admin_teste), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -97,25 +136,29 @@ fun LoginScreen(
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("E-mail") },
+                label = { Text(stringResource(R.string.email_hint)) },
+                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 singleLine = true
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Senha") },
+                label = { Text(stringResource(R.string.senha_hint)) },
+                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 singleLine = true
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             when (val state = uiState) {
                 is LoginUiState.Erro -> {
@@ -123,7 +166,8 @@ fun LoginScreen(
                         text = state.mensagem,
                         color = MaterialTheme.colorScheme.error,
                         fontSize = 14.sp,
-                        modifier = Modifier.padding(vertical = 8.dp)
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(vertical = 4.dp)
                     )
                 }
                 is LoginUiState.Sucesso -> {
@@ -141,7 +185,7 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
-                shape = MaterialTheme.shapes.medium,
+                shape = RoundedCornerShape(16.dp),
                 enabled = uiState !is LoginUiState.Carregando
             ) {
                 if (uiState is LoginUiState.Carregando) {
@@ -150,15 +194,15 @@ fun LoginScreen(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
-                    Text("Entrar", fontSize = 18.sp)
+                    Text(stringResource(R.string.entrar_btn), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
             TextButton(
                 onClick = onNavigateToRegister,
-                modifier = Modifier.padding(top = 16.dp)
+                modifier = Modifier.padding(top = 12.dp)
             ) {
-                Text("Não tem conta? Cadastre-se aqui")
+                Text(stringResource(R.string.ir_cadastro), fontWeight = FontWeight.Medium)
             }
         }
     }
