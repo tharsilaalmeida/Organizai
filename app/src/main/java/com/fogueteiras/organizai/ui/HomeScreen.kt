@@ -1,5 +1,5 @@
-// O que faz: Exibe a tela principal/painel do Organizaí tratando os quatro estados da UI (Carregando, Vazio, Erro, Sucesso) com design moderno.
-// Por que existe: Apresenta o resumo do dia, progresso geral e próximas tarefas de forma visual e agradável.
+// O que faz: Exibe a tela principal/painel do Organizaí com seleção obrigatória de matéria pré-cadastrada.
+// Por que existe: Facilita a organização dos estudantes exigindo a escolha de uma matéria existente na criação da tarefa.
 // O que quebra se sumir: A interface principal do painel de estudos deixa de ser exibida.
 
 package com.fogueteiras.organizai.ui
@@ -198,7 +198,8 @@ fun MensagemCentral(
 @Composable
 fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> Unit) {
     var title by remember { mutableStateOf("") }
-    var subject by remember { mutableStateOf("") }
+    var selectedSubject by remember { mutableStateOf("Matemática") }
+    val subjectsList = listOf("Matemática", "Português", "História", "Geografia", "Física", "Química", "Biologia", "Inglês")
     val colors = listOf(Color(0xFF4CAF50), Color(0xFFFFD54F), Color(0xFF64B5F6), Color(0xFFFF8A65))
     var selectedColor by remember { mutableStateOf(colors[0]) }
 
@@ -216,14 +217,23 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> U
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
-                OutlinedTextField(
-                    value = subject,
-                    onValueChange = { subject = it },
-                    label = { Text("Matéria / Matéria") },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
+
+                Text("Selecione a Matéria:", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+
+                androidx.compose.foundation.lazy.LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(subjectsList.size) { index ->
+                        val subj = subjectsList[index]
+                        FilterChip(
+                            selected = selectedSubject == subj,
+                            onClick = { selectedSubject = subj },
+                            label = { Text(subj) }
+                        )
+                    }
+                }
+
+                Text("Cor do Marcador:", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     colors.forEach { color ->
                         Box(
@@ -242,7 +252,7 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> U
         },
         confirmButton = {
             Button(
-                onClick = { if (title.isNotBlank()) onConfirm(title, subject, selectedColor) },
+                onClick = { if (title.isNotBlank()) onConfirm(title, selectedSubject, selectedColor) },
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text("Adicionar")
