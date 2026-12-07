@@ -3,8 +3,32 @@
 <!-- O que quebra se sumir: Referências a strings de erro, mensagens vazias e botões na UI. -->
 <resources>
     <string name="app_name">Organizaí</string>
+    <string name="slogan">Seu companheiro de estudos</string>
     <string name="lista_vazia">Você ainda não cadastrou nenhuma tarefa. Toque no botão abaixo para começar.</string>
+    <string name="materiais_vazio">Nenhuma matéria cadastrada ainda. Adicione sua primeira matéria!</string>
     <string name="adicionar_primeiro">Adicionar a primeira</string>
     <string name="tentar_novamente">Tentar novamente</string>
     <string name="erro_generico">Não foi possível carregar os dados. Tente novamente.</string>
+    <string name="email_hint">E-mail</string>
+    <string name="senha_hint">Senha</string>
+    <string name="nome_hint">Nome Completo</string>
+    <string name="entrar_btn">Entrar</string>
+    <string name="cadastrar_btn">Cadastrar</string>
+    <string name="ir_cadastro">Não tem conta? Cadastre-se aqui</string>
+    <string name="voltar_login">Já tem conta? Faça login</string>
+    <string name="acesso_rapido">⚡ Acesso Rápido para Teste</string>
+    <string name="aluno_teste">Aluno Teste</string>
+    <string name="admin_teste">Admin</string>
+    <string name="inicio_titulo">Início</string>
+    <string name="calendario_titulo">Calendário</string>
+    <string name="materiais_titulo">Matérias</string>
+    <string name="perfil_titulo">Meu Perfil</string>
+    <string name="progresso_titulo">Meu Desempenho</string>
+    <string name="proximas_tarefas">Próximas Tarefas</string>
+    <string name="progresso_hoje">Seu Progresso de Hoje</string>
+    <string name="tarefas_concluidas_fmt">%d%% das tarefas concluídas</string>
+    <string name="sair_conta">Sair da conta</string>
+    <string name="config_conta">Configurações da Conta</string>
+    <string name="notificacoes">Lembretes e Notificações</string>
+    <string name="gerenciar_usuarios">Gerenciamento de Usuários</string>
 </resources>
