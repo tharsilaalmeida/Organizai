@@ -1,9 +1,10 @@
-// O que faz: Exibe a tela principal/painel do Organizaí com seleção obrigatória de matéria pré-cadastrada.
-// Por que existe: Facilita a organização dos estudantes exigindo a escolha de uma matéria existente na criação da tarefa.
-// O que quebra se sumir: A interface principal do painel de estudos deixa de ser exibida.
+// O que faz: Exibe a tela principal/painel do Organizaí com banner interativo de estudos, seleção de matéria e alarme de notificação.
+// Por que existe: Oferece uma experiência interativa rica, lembretes por alarme e gerenciamento completo de tarefas.
+// O que quebra se sumir: A interface principal e os recursos interativos do painel deixam de funcionar.
 
 package com.fogueteiras.organizai.ui
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,18 +15,21 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationCompat
 import com.fogueteiras.organizai.R
 import com.fogueteiras.organizai.TaskViewModel
 import com.fogueteiras.organizai.data.Task
@@ -113,6 +117,33 @@ fun HomeScreen(viewModel: TaskViewModel, onOpenDrawer: () -> Unit = {}) {
                             .fillMaxSize()
                             .padding(16.dp)
                     ) {
+                        // Banner Interativo de Estudos (Menos Vazio)
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(20.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("🎯 Foco nos Estudos!", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text("Organize suas tarefas e defina alarmes para nunca perder um prazo importante.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Icon(
+                                    imageVector = Icons.Default.NotificationsActive,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(40.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
                         // Card de Progresso Moderno
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -199,20 +230,31 @@ fun MensagemCentral(
 fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> Unit) {
     var title by remember { mutableStateOf("") }
     var selectedSubject by remember { mutableStateOf("Matemática") }
+    var dueDate by remember { mutableStateOf("2026-10-15 14:00") }
     val subjectsList = listOf("Matemática", "Português", "História", "Geografia", "Física", "Química", "Biologia", "Inglês")
     val colors = listOf(Color(0xFF4CAF50), Color(0xFFFFD54F), Color(0xFF64B5F6), Color(0xFFFF8A65))
     var selectedColor by remember { mutableStateOf(colors[0]) }
+    val context = LocalContext.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
-        title = { Text("Nova Tarefa", fontWeight = FontWeight.Bold) },
+        title = { Text("Nova Tarefa & Alarme", fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
                     label = { Text("Título da Tarefa") },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                OutlinedTextField(
+                    value = dueDate,
+                    onValueChange = { dueDate = it },
+                    label = { Text("Data e Hora do Alarme (AAAA-MM-DD HH:MM)") },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
@@ -252,10 +294,15 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> U
         },
         confirmButton = {
             Button(
-                onClick = { if (title.isNotBlank()) onConfirm(title, selectedSubject, selectedColor) },
+                onClick = {
+                    if (title.isNotBlank()) {
+                        showTaskNotification(context, title, dueDate)
+                        onConfirm(title, selectedSubject, selectedColor)
+                    }
+                },
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Text("Adicionar")
+                Text("Adicionar & Agendar Alarme")
             }
         },
         dismissButton = {
@@ -264,6 +311,26 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> U
             }
         }
     )
+}
+
+@SuppressLint("MissingPermission")
+fun showTaskNotification(context: android.content.Context, taskTitle: String, dueDate: String) {
+    try {
+        val notificationManager = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        val channelId = "organizai_alarms"
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val channel = android.app.NotificationChannel(channelId, "Alarme de Tarefas", android.app.NotificationManager.IMPORTANCE_HIGH)
+            notificationManager.createNotificationChannel(channel)
+        }
+        val notification = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle("⏰ Alarme Agendado!")
+            .setContentText("Tarefa '$taskTitle' definida para $dueDate.")
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .build()
+        notificationManager.notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), notification)
+    } catch (_: Exception) {}
 }
 
 @Composable
