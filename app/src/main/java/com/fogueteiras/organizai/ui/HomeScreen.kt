@@ -1,6 +1,6 @@
-// O que faz: Exibe a tela principal/painel do Organizaí com suporte a detalhes de tarefas ao clicar no card.
-// Por que existe: Permite ao usuário navegar para a tela de detalhes de qualquer tarefa tocando nela.
-// O que quebra se sumir: A navegação para os detalhes da tarefa ao tocar no card deixa de funcionar.
+// O que faz: Exibe a tela principal/painel do Organizaí com destaque visual para tarefas fixadas (pinned), banner de estudos e alarme.
+// Por que existe: Facilita a identificação rápida de tarefas importantes fixadas no topo.
+// O que quebra se sumir: A exibição visual e estilização de tarefas fixadas deixa de funcionar.
 
 package com.fogueteiras.organizai.ui
 
@@ -50,7 +50,7 @@ fun HomeScreen(viewModel: TaskViewModel, onOpenDrawer: () -> Unit = {}) {
             task = selectedTaskForDetails!!,
             viewModel = viewModel,
             onBack = { selectedTaskForDetails = null },
-            onEdit = { task ->
+            onEdit = { _ ->
                 selectedTaskForDetails = null
                 showAddDialog = true
             }
@@ -434,8 +434,10 @@ fun HomeTaskItem(task: Task, onToggle: () -> Unit, onClick: () -> Unit = {}) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (task.isPinned) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (task.isPinned) 4.dp else 2.dp),
         onClick = onClick
     ) {
         Row(
@@ -457,13 +459,18 @@ fun HomeTaskItem(task: Task, onToggle: () -> Unit, onClick: () -> Unit = {}) {
                 )
                 Spacer(modifier = Modifier.width(14.dp))
                 Column {
-                    Text(
-                        text = task.title, 
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
-                        textDecoration = if (task.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
-                        color = if (task.isCompleted) Color.Gray else MaterialTheme.colorScheme.onSurface
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (task.isPinned) {
+                            Text("📌 ", fontSize = 12.sp)
+                        }
+                        Text(
+                            text = task.title,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 16.sp,
+                            textDecoration = if (task.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
+                            color = if (task.isCompleted) Color.Gray else MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(task.subject, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (task.description.isNotBlank()) {
