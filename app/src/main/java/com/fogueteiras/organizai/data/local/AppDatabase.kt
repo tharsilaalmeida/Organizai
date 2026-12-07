@@ -1,5 +1,5 @@
-// O que faz: Define o banco de dados Room do Organizaí (tabelas Task, Subject e User) com versão atualizada.
-// Por que existe: Gerencia a persistência local offline dos dados do app incluindo suporte a tarefas fixadas.
+// O que faz: Define o banco de dados Room do Organizaí (tabelas Task, Subject e User) com versão 5.
+// Por que existe: Gerencia a persistência local offline dos dados do app com migração destrutiva garantida.
 // O que quebra se sumir: O acesso ao banco de dados Room falha e os dados não são salvos.
 
 package com.fogueteiras.organizai.data.local
@@ -12,7 +12,7 @@ import com.fogueteiras.organizai.data.Subject
 import com.fogueteiras.organizai.data.Task
 import com.fogueteiras.organizai.data.User
 
-@Database(entities = [Task::class, Subject::class, User::class], version = 4, exportSchema = false)
+@Database(entities = [Task::class, Subject::class, User::class], version = 5, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun organizaiDao(): OrganizaiDao
     abstract fun userDao(): UserDao
