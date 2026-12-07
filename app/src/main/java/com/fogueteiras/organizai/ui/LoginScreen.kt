@@ -1,4 +1,4 @@
-// O que faz: Tela de login com design moderno Material 3, ícones, campos estilizados e atalhos de teste rápido.
+// O que faz: Tela de login com design moderno Material 3, ícones, campos estilizados e atalhos de teste para estudantes.
 // Por que existe: Oferece uma experiência de boas-vindas agradável e intuitiva para estudantes.
 // O que quebra se sumir: A interface de autenticação do usuário deixa de existir.
 
@@ -79,7 +79,7 @@ fun LoginScreen(
                 modifier = Modifier.padding(bottom = 24.dp)
             )
 
-            // Card de Acesso Rápido para Teste
+            // Card de Acesso Rápido para Estudante
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -98,37 +98,19 @@ fun LoginScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    Button(
+                        onClick = {
+                            email = "teste@organizai.com"
+                            password = "123"
+                            viewModel.login(email, password)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(44.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                     ) {
-                        Button(
-                            onClick = {
-                                email = "teste@organizai.com"
-                                password = "123"
-                                viewModel.login(email, password)
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(44.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
-                        ) {
-                            Text(stringResource(R.string.aluno_teste), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        }
-                        Button(
-                            onClick = {
-                                email = "admin@organizai.com"
-                                password = "admin123"
-                                viewModel.login(email, password)
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(44.dp),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text(stringResource(R.string.admin_teste), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        }
+                        Text(stringResource(R.string.aluno_teste), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
