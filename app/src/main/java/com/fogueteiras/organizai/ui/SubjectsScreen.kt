@@ -1,3 +1,7 @@
+// O que faz: Exibe a tela de matérias e materiais de estudo em grade moderna com Material 3.
+// Por que existe: Permite ao estudante visualizar e organizar todas as suas matérias escolares.
+// O que quebra se sumir: A listagem visual de matérias do app deixa de existir.
+
 package com.fogueteiras.organizai.ui
 
 import androidx.compose.foundation.layout.*
@@ -12,11 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.toArgb
+import com.fogueteiras.organizai.R
 import com.fogueteiras.organizai.data.Subject
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -25,17 +30,17 @@ fun SubjectsScreen() {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Minhas Matérias", fontWeight = FontWeight.Black) }
+                title = { Text(stringResource(R.string.materiais_titulo), fontWeight = FontWeight.Bold) }
             )
         }
     ) { innerPadding ->
         val subjects = listOf(
-            Subject("Matemática", Color(0xFFBBDEFB).toArgb()),
-            Subject("Português", Color(0xFFF8BBD0).toArgb()),
-            Subject("História", Color(0xFFFFF9C4).toArgb()),
-            Subject("Geografia", Color(0xFFC8E6C9).toArgb()),
-            Subject("Física", Color(0xFFD1C4E9).toArgb()),
-            Subject("Química", Color(0xFFFFCCBC).toArgb())
+            Subject("Matemática", Color(0xFFE3F2FD).toArgb()),
+            Subject("Português", Color(0xFFFCE4EC).toArgb()),
+            Subject("História", Color(0xFFFFFDE7).toArgb()),
+            Subject("Geografia", Color(0xFFE8F5E9).toArgb()),
+            Subject("Física", Color(0xFFEDE7F6).toArgb()),
+            Subject("Química", Color(0xFFFBE9E7).toArgb())
         )
 
         LazyVerticalGrid(
@@ -60,32 +65,29 @@ fun SubjectCard(subject: Subject) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(120.dp),
+            .height(130.dp),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color(subject.colorHex)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         onClick = { /* Navegar para detalhes */ }
     ) {
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.Book, contentDescription = null, tint = Color.DarkGray)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(Icons.Default.Book, contentDescription = null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = subject.name,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
-                    color = Color.DarkGray
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun SubjectsScreenPreview() {
-    MaterialTheme {
-        SubjectsScreen()
     }
 }
