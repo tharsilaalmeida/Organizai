@@ -1,6 +1,6 @@
-// O que faz: Exibe a tela principal do Organizaí tratando os quatro estados da UI (Carregando, Vazio, Erro, Sucesso).
-// Por que existe: Evita telas em branco e fornece feedback visual claro com o botão Tentar novamente.
-// O que quebra se sumir: A interface deixa de reagir aos estados do ViewModel e a aplicação perde a renderização principal.
+// O que faz: Exibe a tela principal/painel do Organizaí tratando os quatro estados da UI (Carregando, Vazio, Erro, Sucesso) com design moderno.
+// Por que existe: Apresenta o resumo do dia, progresso geral e próximas tarefas de forma visual e agradável.
+// O que quebra se sumir: A interface principal do painel de estudos deixa de ser exibida.
 
 package com.fogueteiras.organizai.ui
 
@@ -18,11 +18,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fogueteiras.organizai.R
@@ -38,9 +40,9 @@ fun HomeScreen(viewModel: TaskViewModel) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Organizaí", fontWeight = FontWeight.Bold) },
+                title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = { /* Abrir menu */ }) {
+                    IconButton(onClick = { /* Menu */ }) {
                         Icon(Icons.Default.Menu, contentDescription = "Menu")
                     }
                 },
@@ -112,36 +114,42 @@ fun HomeScreen(viewModel: TaskViewModel) {
                             .fillMaxSize()
                             .padding(16.dp)
                     ) {
-                        // Card de Progresso
+                        // Card de Progresso Moderno
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(20.dp),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
                         ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Text("Seu Progresso de Hoje", fontSize = 18.sp, fontWeight = FontWeight.Medium)
-                                Spacer(modifier = Modifier.height(8.dp))
+                            Column(modifier = Modifier.padding(20.dp)) {
+                                Text(stringResource(R.string.progresso_hoje), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                Spacer(modifier = Modifier.height(10.dp))
                                 LinearProgressIndicator(
                                     progress = progress,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(8.dp),
+                                        .height(10.dp)
+                                        .clip(RoundedCornerShape(5.dp)),
                                     color = MaterialTheme.colorScheme.primary,
-                                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                                    trackColor = MaterialTheme.colorScheme.surfaceVariant
                                 )
-                                Text("${(progress * 100).toInt()}% das tarefas concluídas", modifier = Modifier.padding(top = 8.dp), fontSize = 14.sp)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = String.format(java.util.Locale.getDefault(), "%d%% das tarefas concluídas", (progress * 100).toInt()),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
                             }
                         }
 
                         Spacer(modifier = Modifier.height(24.dp))
 
-                        Text("Próximas Tarefas", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.proximas_tarefas), fontSize = 20.sp, fontWeight = FontWeight.Bold)
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
                         LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(tasks) { task ->
@@ -173,14 +181,16 @@ fun MensagemCentral(
         Text(
             text = texto,
             textAlign = TextAlign.Center,
-            fontSize = 16.sp
+            fontSize = 16.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(20.dp))
         Button(
             onClick = aoClicar,
-            shape = RoundedCornerShape(20.dp)
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.height(48.dp)
         ) {
-            Text(rotuloBotao)
+            Text(rotuloBotao, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -190,39 +200,41 @@ fun MensagemCentral(
 fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> Unit) {
     var title by remember { mutableStateOf("") }
     var subject by remember { mutableStateOf("") }
-    val colors = listOf(Color(0xFF81C784), Color(0xFFFFD54F), Color(0xFF64B5F6), Color(0xFFFF8A65))
+    val colors = listOf(Color(0xFF4CAF50), Color(0xFFFFD54F), Color(0xFF64B5F6), Color(0xFFFF8A65))
     var selectedColor by remember { mutableStateOf(colors[0]) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         title = { Text("Nova Tarefa", fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Título") },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    label = { Text("Título da Tarefa") },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
                 )
                 OutlinedTextField(
                     value = subject,
                     onValueChange = { subject = it },
-                    label = { Text("Matéria") },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    label = { Text("Matéria / Matéria") },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     colors.forEach { color ->
                         Box(
                             modifier = Modifier
-                                .size(32.dp)
-                                .padding(2.dp)
-                                .background(color, CircleShape)
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(color)
                                 .clickable { selectedColor = color }
                                 .let { 
-                                    if (selectedColor == color) it.background(Color.Black.copy(alpha = 0.2f), CircleShape) else it
+                                    if (selectedColor == color) it.background(Color.Black.copy(alpha = 0.25f), CircleShape) else it
                                 }
                         )
                     }
@@ -232,7 +244,7 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> U
         confirmButton = {
             Button(
                 onClick = { if (title.isNotBlank()) onConfirm(title, subject, selectedColor) },
-                shape = RoundedCornerShape(20.dp)
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Text("Adicionar")
             }
@@ -247,9 +259,11 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> U
 
 @Composable
 fun HomeTaskItem(task: Task, onToggle: () -> Unit) {
-    OutlinedCard(
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         onClick = onToggle
     ) {
         Row(
@@ -259,19 +273,33 @@ fun HomeTaskItem(task: Task, onToggle: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(12.dp).background(Color(task.colorHex), CircleShape))
-                Spacer(modifier = Modifier.width(12.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(14.dp)
+                        .clip(CircleShape)
+                        .background(Color(task.colorHex))
+                )
+                Spacer(modifier = Modifier.width(14.dp))
                 Column {
                     Text(
                         text = task.title, 
                         fontWeight = FontWeight.SemiBold,
-                        color = if (task.isCompleted) Color.Gray else Color.Unspecified
+                        fontSize = 16.sp,
+                        textDecoration = if (task.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
+                        color = if (task.isCompleted) Color.Gray else MaterialTheme.colorScheme.onSurface
                     )
-                    Text(task.subject, fontSize = 12.sp, color = Color.Gray)
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(task.subject, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Checkbox(checked = task.isCompleted, onCheckedChange = { _ -> onToggle() })
+            Checkbox(
+                checked = task.isCompleted,
+                onCheckedChange = { _ -> onToggle() }
+            )
         }
     }
 }
