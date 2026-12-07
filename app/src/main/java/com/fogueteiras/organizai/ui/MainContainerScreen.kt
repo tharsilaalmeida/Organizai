@@ -1,9 +1,11 @@
-// O que faz: Container principal de navegação com gaveta lateral (Sidebar) e suporte a detalhes de matérias.
-// Por que existe: Permite navegação integrada entre abas, menu lateral e detalhes de disciplinas.
-// O que quebra se sumir: A navegação do app deixa de abrir os detalhes das matérias e o menu lateral.
+// O que faz: Container principal de navegação com gaveta lateral, suporte a detalhes de matérias e transições animadas entre abas.
+// Por que existe: Fornece navegação fluida com transições universais e acesso rápido às funcionalidades do app.
+// O que quebra se sumir: A navegação e as transições animadas entre telas deixam de funcionar.
 
 package com.fogueteiras.organizai.ui
 
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -129,16 +131,24 @@ fun MainContainerScreen(
             }
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
-                when (selectedItem) {
-                    0 -> HomeScreen(
-                        viewModel = viewModel,
-                        onOpenDrawer = { scope.launch { drawerState.open() } }
-                    )
-                    1 -> CalendarScreen(viewModel)
-                    2 -> SubjectsScreen(onSubjectClick = { subjectName ->
-                        selectedSubjectDetails = subjectName
-                    })
-                    3 -> ProfileScreen(currentUser = currentUser, onLogout = onLogout)
+                AnimatedContent(
+                    targetState = selectedItem,
+                    transitionSpec = {
+                        fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(300))
+                    },
+                    label = "TabTransition"
+                ) { targetTab ->
+                    when (targetTab) {
+                        0 -> HomeScreen(
+                            viewModel = viewModel,
+                            onOpenDrawer = { scope.launch { drawerState.open() } }
+                        )
+                        1 -> CalendarScreen(viewModel)
+                        2 -> SubjectsScreen(onSubjectClick = { subjectName ->
+                            selectedSubjectDetails = subjectName
+                        })
+                        3 -> ProfileScreen(currentUser = currentUser, onLogout = onLogout)
+                    }
                 }
             }
         }
