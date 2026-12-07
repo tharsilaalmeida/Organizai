@@ -1,14 +1,14 @@
-// O que faz: Container principal de navegação com gaveta lateral (Sidebar) funcional e barra inferior.
-// Por que existe: Permite navegação acessível e completa por abas e menu lateral no Organizaí.
-// O que quebra se sumir: A navegação lateral e inferior do aplicativo deixa de funcionar.
+// O que faz: Container principal de navegação com gaveta lateral (Sidebar) e suporte a detalhes de matérias.
+// Por que existe: Permite navegação integrada entre abas, menu lateral e detalhes de disciplinas.
+// O que quebra se sumir: A navegação do app deixa de abrir os detalhes das matérias e o menu lateral.
 
 package com.fogueteiras.organizai.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Person
@@ -17,7 +17,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,6 +33,7 @@ fun MainContainerScreen(
     onLogout: () -> Unit = {}
 ) {
     var selectedItem by remember { mutableIntStateOf(0) }
+    var selectedSubjectDetails by remember { mutableStateOf<String?>(null) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
@@ -44,6 +44,15 @@ fun MainContainerScreen(
         Icons.Default.LibraryBooks,
         Icons.Default.Person
     )
+
+    if (selectedSubjectDetails != null) {
+        SubjectDetailsScreen(
+            subjectName = selectedSubjectDetails!!,
+            viewModel = viewModel,
+            onBack = { selectedSubjectDetails = null }
+        )
+        return
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -89,7 +98,7 @@ fun MainContainerScreen(
                 HorizontalDivider()
                 Spacer(modifier = Modifier.height(8.dp))
                 NavigationDrawerItem(
-                    icon = { Icon(Icons.Default.ExitToApp, contentDescription = "Sair", tint = MaterialTheme.colorScheme.error) },
+                    icon = { Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Sair", tint = MaterialTheme.colorScheme.error) },
                     label = { Text("Sair da conta", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) },
                     selected = false,
                     onClick = {
@@ -126,7 +135,9 @@ fun MainContainerScreen(
                         onOpenDrawer = { scope.launch { drawerState.open() } }
                     )
                     1 -> CalendarScreen(viewModel)
-                    2 -> SubjectsScreen()
+                    2 -> SubjectsScreen(onSubjectClick = { subjectName ->
+                        selectedSubjectDetails = subjectName
+                    })
                     3 -> ProfileScreen(currentUser = currentUser, onLogout = onLogout)
                 }
             }
