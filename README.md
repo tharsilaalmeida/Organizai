@@ -18,6 +18,7 @@ O **Organizaí** centraliza essas informações em uma única plataforma, permit
 ## 👥 Público-alvo
 
 - Estudantes do Ensino Fundamental
+- 
 - Estudantes do Ensino Médio
 - Estudantes de cursos técnicos
 - Pessoas que desejam organizar melhor sua rotina de estudos
