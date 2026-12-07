@@ -1,6 +1,6 @@
-// O que faz: Exibe a tela principal/painel do Organizaí com banner interativo de estudos, descrição com formatação WhatsApp (B, I, U) e alarme de notificação.
-// Por que existe: Oferece uma experiência interativa rica, formatação estilo WhatsApp e gerenciamento de tarefas.
-// O que quebra se sumir: A interface principal e os recursos interativos do painel deixam de funcionar.
+// O que faz: Exibe a tela principal/painel do Organizaí com suporte a detalhes de tarefas ao clicar no card.
+// Por que existe: Permite ao usuário navegar para a tela de detalhes de qualquer tarefa tocando nela.
+// O que quebra se sumir: A navegação para os detalhes da tarefa ao tocar no card deixa de funcionar.
 
 package com.fogueteiras.organizai.ui
 
@@ -43,6 +43,20 @@ import com.fogueteiras.organizai.data.Task
 fun HomeScreen(viewModel: TaskViewModel, onOpenDrawer: () -> Unit = {}) {
     val estado by viewModel.estado.collectAsState()
     var showAddDialog by remember { mutableStateOf(false) }
+    var selectedTaskForDetails by remember { mutableStateOf<Task?>(null) }
+
+    if (selectedTaskForDetails != null) {
+        TaskDetailScreen(
+            task = selectedTaskForDetails!!,
+            viewModel = viewModel,
+            onBack = { selectedTaskForDetails = null },
+            onEdit = { task ->
+                selectedTaskForDetails = null
+                showAddDialog = true
+            }
+        )
+        return
+    }
 
     Scaffold(
         topBar = {
@@ -121,7 +135,7 @@ fun HomeScreen(viewModel: TaskViewModel, onOpenDrawer: () -> Unit = {}) {
                             .fillMaxSize()
                             .padding(16.dp)
                     ) {
-                        // Banner Interativo de Estudos (Menos Vazio)
+                        // Banner Interativo de Estudos
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(20.dp),
@@ -187,9 +201,11 @@ fun HomeScreen(viewModel: TaskViewModel, onOpenDrawer: () -> Unit = {}) {
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(tasks) { task ->
-                                HomeTaskItem(task) {
-                                    viewModel.toggleTaskCompletion(task)
-                                }
+                                HomeTaskItem(
+                                    task = task,
+                                    onToggle = { viewModel.toggleTaskCompletion(task) },
+                                    onClick = { selectedTaskForDetails = task }
+                                )
                             }
                         }
                     }
@@ -270,7 +286,6 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, String, Col
                     singleLine = true
                 )
 
-                // Descrição com Formatação Estilo WhatsApp (Sem limite de caracteres)
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
@@ -282,7 +297,6 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, String, Col
                     maxLines = Int.MAX_VALUE
                 )
 
-                // Botões pequenininhos estilo logo (B, I, U)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -416,13 +430,13 @@ fun showTaskNotification(context: android.content.Context, taskTitle: String, du
 }
 
 @Composable
-fun HomeTaskItem(task: Task, onToggle: () -> Unit) {
+fun HomeTaskItem(task: Task, onToggle: () -> Unit, onClick: () -> Unit = {}) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        onClick = onToggle
+        onClick = onClick
     ) {
         Row(
             modifier = Modifier
