@@ -1,5 +1,5 @@
-// O que faz: Exibe a tela principal/painel do Organizaí com banner interativo de estudos, seleção de matéria e alarme de notificação.
-// Por que existe: Oferece uma experiência interativa rica, lembretes por alarme e gerenciamento completo de tarefas.
+// O que faz: Exibe a tela principal/painel do Organizaí com banner interativo de estudos, descrição formatada e alarme de notificação.
+// Por que existe: Oferece uma experiência interativa rica, formatação de tópicos/subtópicos e gerenciamento de tarefas.
 // O que quebra se sumir: A interface principal e os recursos interativos do painel deixam de funcionar.
 
 package com.fogueteiras.organizai.ui
@@ -69,8 +69,8 @@ fun HomeScreen(viewModel: TaskViewModel, onOpenDrawer: () -> Unit = {}) {
         if (showAddDialog) {
             AddTaskDialog(
                 onDismiss = { showAddDialog = false },
-                onConfirm = { title, subject, color ->
-                    viewModel.addTask(title, subject, color)
+                onConfirm = { title, description, subject, color ->
+                    viewModel.addTask(title, description, subject, color)
                     showAddDialog = false
                 }
             )
@@ -227,8 +227,9 @@ fun MensagemCentral(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> Unit) {
+fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, String, Color) -> Unit) {
     var title by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
     var selectedSubject by remember { mutableStateOf("Matemática") }
     var dueDate by remember { mutableStateOf("2026-10-15 14:00") }
     val subjectsList = listOf("Matemática", "Português", "História", "Geografia", "Física", "Química", "Biologia", "Inglês")
@@ -239,9 +240,14 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> U
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
-        title = { Text("Nova Tarefa & Alarme", fontWeight = FontWeight.Bold) },
+        title = { Text("Nova Tarefa & Descrição", fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 500.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
@@ -259,6 +265,30 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> U
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
+
+                // Descrição com Formatação Simples (Sem limite de caracteres)
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text("Descrição / Anotações (Sem limite de caracteres)") },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(110.dp),
+                    maxLines = Int.MAX_VALUE
+                )
+
+                // Toolbar de Formatação Simples
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    AssistChip(onClick = { description += "\n• " }, label = { Text("• Tópico") })
+                    AssistChip(onClick = { description += "\n    - " }, label = { Text("- Sub") })
+                    AssistChip(onClick = { description += "**Negrito**" }, label = { Text("Negrito") })
+                    AssistChip(onClick = { description += "*Itálico*" }, label = { Text("Itálico") })
+                    AssistChip(onClick = { description += "<u>Sublinhado</u>" }, label = { Text("Sublinhado") })
+                }
 
                 Text("Selecione a Matéria:", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
 
@@ -297,12 +327,12 @@ fun AddTaskDialog(onDismiss: () -> Unit, onConfirm: (String, String, Color) -> U
                 onClick = {
                     if (title.isNotBlank()) {
                         showTaskNotification(context, title, dueDate)
-                        onConfirm(title, selectedSubject, selectedColor)
+                        onConfirm(title, description, selectedSubject, selectedColor)
                     }
                 },
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Text("Adicionar & Agendar Alarme")
+                Text("Adicionar & Agendar")
             }
         },
         dismissButton = {
@@ -370,6 +400,10 @@ fun HomeTaskItem(task: Task, onToggle: () -> Unit) {
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(task.subject, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (task.description.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(task.description, fontSize = 12.sp, color = Color.Gray, maxLines = 2)
+                    }
                 }
             }
             Checkbox(
