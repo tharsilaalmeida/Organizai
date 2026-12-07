@@ -1,26 +1,32 @@
-// O que faz: Container principal de navegação por abas do Organizaí (Início, Calendário, Materiais, Perfil).
-// Por que existe: Organiza a navegação inferior do app após a autenticação bem-sucedida.
-// O que quebra se sumir: A navegação principal entre as telas do app deixa de funcionar.
+// O que faz: Container principal de navegação com gaveta lateral (Sidebar) funcional e barra inferior.
+// Por que existe: Permite navegação acessível e completa por abas e menu lateral no Organizaí.
+// O que quebra se sumir: A navegação lateral e inferior do aplicativo deixa de funcionar.
 
 package com.fogueteiras.organizai.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fogueteiras.organizai.TaskViewModel
 import com.fogueteiras.organizai.data.User
+import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainContainerScreen(
     viewModel: TaskViewModel = viewModel(),
@@ -28,7 +34,10 @@ fun MainContainerScreen(
     onLogout: () -> Unit = {}
 ) {
     var selectedItem by remember { mutableIntStateOf(0) }
-    val items = listOf("Início", "Calendário", "Materiais", "Perfil")
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+
+    val items = listOf("Início", "Calendário", "Matérias", "Perfil")
     val icons = listOf(
         Icons.Default.Home,
         Icons.Default.CalendarMonth,
@@ -36,29 +45,90 @@ fun MainContainerScreen(
         Icons.Default.Person
     )
 
-    Scaffold(
-        bottomBar = {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface,
-                tonalElevation = 8.dp
-            ) {
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet {
+                Spacer(modifier = Modifier.height(24.dp))
+                Row(
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.medium),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.School, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    }
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column {
+                        Text(text = "Organizaí", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Text(text = currentUser?.email ?: "estudante@organizai.com", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                HorizontalDivider()
+                Spacer(modifier = Modifier.height(8.dp))
+
                 items.forEachIndexed { index, item ->
-                    NavigationBarItem(
+                    NavigationDrawerItem(
                         icon = { Icon(icons[index], contentDescription = item) },
-                        label = { Text(item) },
+                        label = { Text(item, fontWeight = FontWeight.Medium) },
                         selected = selectedItem == index,
-                        onClick = { selectedItem = index }
+                        onClick = {
+                            selectedItem = index
+                            scope.launch { drawerState.close() }
+                        },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                     )
                 }
+
+                Spacer(modifier = Modifier.weight(1f))
+                HorizontalDivider()
+                Spacer(modifier = Modifier.height(8.dp))
+                NavigationDrawerItem(
+                    icon = { Icon(Icons.Default.ExitToApp, contentDescription = "Sair", tint = MaterialTheme.colorScheme.error) },
+                    label = { Text("Sair da conta", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) },
+                    selected = false,
+                    onClick = {
+                        scope.launch { drawerState.close() }
+                        onLogout()
+                    },
+                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                )
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
-    ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
-            when (selectedItem) {
-                0 -> HomeScreen(viewModel)
-                1 -> CalendarScreen(viewModel)
-                2 -> SubjectsScreen()
-                3 -> ProfileScreen(currentUser = currentUser, onLogout = onLogout)
+    ) {
+        Scaffold(
+            bottomBar = {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 8.dp
+                ) {
+                    items.forEachIndexed { index, item ->
+                        NavigationBarItem(
+                            icon = { Icon(icons[index], contentDescription = item) },
+                            label = { Text(item) },
+                            selected = selectedItem == index,
+                            onClick = { selectedItem = index }
+                        )
+                    }
+                }
+            }
+        ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding)) {
+                when (selectedItem) {
+                    0 -> HomeScreen(
+                        viewModel = viewModel,
+                        onOpenDrawer = { scope.launch { drawerState.open() } }
+                    )
+                    1 -> CalendarScreen(viewModel)
+                    2 -> SubjectsScreen()
+                    3 -> ProfileScreen(currentUser = currentUser, onLogout = onLogout)
+                }
             }
         }
     }
