@@ -1,12 +1,13 @@
-// O que faz: Exibe os detalhes de uma matéria mostrando suas atividades ativas e concluídas.
-// Por que existe: Facilita o acompanhamento do progresso e status das tarefas específicas de cada disciplina.
-// O que quebra se sumir: A tela de detalhes da matéria deixa de listar as tarefas filtradas.
+// O que faz: Exibe os detalhes de uma matéria com atividades ativas/concluídas ou estado vazio com opção de criar atividade.
+// Por que existe: Garante que clicar em qualquer matéria abra seus detalhes e permita criar atividades quando vazia.
+// O que quebra se sumir: A tela de detalhes da matéria e seu estado vazio interativo deixam de funcionar.
 
 package com.fogueteiras.organizai.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -14,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,6 +34,17 @@ fun SubjectDetailsScreen(
 
     val activeTasks = subjectTasks.filter { !it.isCompleted }
     val completedTasks = subjectTasks.filter { it.isCompleted }
+    var showAddDialog by remember { mutableStateOf(false) }
+
+    if (showAddDialog) {
+        AddTaskDialog(
+            onDismiss = { showAddDialog = false },
+            onConfirm = { title, description, _, color ->
+                viewModel.addTask(title, description, subjectName, color)
+                showAddDialog = false
+            }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -45,26 +58,48 @@ fun SubjectDetailsScreen(
             )
         }
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .padding(16.dp)
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
         ) {
             if (subjectTasks.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Nenhuma atividade cadastrada para esta matéria.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "Não há nenhuma atividade anexada a essa matéria.",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+                    Button(
+                        onClick = { showAddDialog = true },
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.height(48.dp)
+                    ) {
+                        Text("Criar atividade para esta matéria", fontWeight = FontWeight.Bold)
+                    }
                 }
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
                     if (activeTasks.isNotEmpty()) {
                         item {
                             Text("Atividades Ativas (${activeTasks.size})", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         }
                         items(activeTasks) { task ->
-                            HomeTaskItem(task) {
-                                viewModel.toggleTaskCompletion(task)
-                            }
+                            HomeTaskItem(
+                                task = task,
+                                onToggle = { viewModel.toggleTaskCompletion(task) }
+                            )
                         }
                     }
 
@@ -74,9 +109,10 @@ fun SubjectDetailsScreen(
                             Text("Atividades Concluídas (${completedTasks.size})", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
                         }
                         items(completedTasks) { task ->
-                            HomeTaskItem(task) {
-                                viewModel.toggleTaskCompletion(task)
-                            }
+                            HomeTaskItem(
+                                task = task,
+                                onToggle = { viewModel.toggleTaskCompletion(task) }
+                            )
                         }
                     }
                 }
