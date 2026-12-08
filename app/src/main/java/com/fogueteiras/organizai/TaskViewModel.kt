@@ -95,4 +95,14 @@ class TaskViewModel(private val organizaiDao: OrganizaiDao) : ViewModel() {
             }
         }
     }
+
+    fun addSubject(name: String, color: Color) {
+        viewModelScope.launch {
+            try {
+                organizaiDao.insertSubject(Subject(name, color.toArgb()))
+            } catch (e: Exception) {
+                // Silently fail or handle error
+            }
+        }
+    }
 }

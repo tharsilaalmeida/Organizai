@@ -53,7 +53,7 @@ class LoginViewModel(
                         _uiState.value = LoginUiState.Erro("Conta desativada. Contate o administrador.")
                     }
                 } else {
-                    _uiState.value = LoginUiState.Erro("E-mail ou senha inválidos.")
+                    _uiState.value = LoginUiState.Erro("Não foi possível carregar os dados. Tente novamente.")
                 }
             } catch (e: Exception) {
                 _uiState.value = LoginUiState.Erro("Não foi possível carregar os dados. Tente novamente.")

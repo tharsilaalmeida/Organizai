@@ -37,10 +37,12 @@ fun SubjectDetailsScreen(
     var showAddDialog by remember { mutableStateOf(false) }
 
     if (showAddDialog) {
+        val subjects by viewModel.subjects.collectAsState()
         AddTaskDialog(
+            subjects = subjects,
             onDismiss = { showAddDialog = false },
-            onConfirm = { title, description, _, color ->
-                viewModel.addTask(title, description, subjectName, color)
+            onConfirm = { title, description, _, color, dueDate ->
+                viewModel.addTask(title, description, subjectName, color, dueDate)
                 showAddDialog = false
             }
         )

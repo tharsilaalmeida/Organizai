@@ -27,23 +27,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fogueteiras.organizai.R
+import com.fogueteiras.organizai.TaskViewModel
 import com.fogueteiras.organizai.data.Subject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SubjectsScreen(onSubjectClick: (String) -> Unit = {}) {
-    var subjects by remember {
-        mutableStateOf(
-            listOf(
-                Subject("Matemática", Color(0xFFE3F2FD).toArgb()),
-                Subject("Português", Color(0xFFFCE4EC).toArgb()),
-                Subject("História", Color(0xFFFFFDE7).toArgb()),
-                Subject("Geografia", Color(0xFFE8F5E9).toArgb()),
-                Subject("Física", Color(0xFFEDE7F6).toArgb()),
-                Subject("Química", Color(0xFFFBE9E7).toArgb())
-            )
-        )
-    }
+fun SubjectsScreen(viewModel: TaskViewModel, onSubjectClick: (String) -> Unit = {}) {
+    val subjects by viewModel.subjects.collectAsState()
     var showAddSubjectDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -67,7 +57,7 @@ fun SubjectsScreen(onSubjectClick: (String) -> Unit = {}) {
             AddSubjectDialog(
                 onDismiss = { showAddSubjectDialog = false },
                 onConfirm = { name, color ->
-                    subjects = subjects + Subject(name, color.toArgb())
+                    viewModel.addSubject(name, color)
                     showAddSubjectDialog = false
                 }
             )

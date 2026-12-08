@@ -144,9 +144,12 @@ fun MainContainerScreen(
                             onOpenDrawer = { scope.launch { drawerState.open() } }
                         )
                         1 -> CalendarScreen(viewModel)
-                        2 -> SubjectsScreen(onSubjectClick = { subjectName ->
-                            selectedSubjectDetails = subjectName
-                        })
+                        2 -> SubjectsScreen(
+                            viewModel = viewModel,
+                            onSubjectClick = { subjectName ->
+                                selectedSubjectDetails = subjectName
+                            }
+                        )
                         3 -> ProfileScreen(currentUser = currentUser, onLogout = onLogout)
                     }
                 }

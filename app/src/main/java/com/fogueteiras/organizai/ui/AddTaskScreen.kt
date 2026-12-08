@@ -15,8 +15,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.filled.ArrowDropDown
 import com.fogueteiras.organizai.TaskViewModel
 import com.fogueteiras.organizai.data.Subject
+import com.fogueteiras.organizai.data.local.OrganizaiDao
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -170,7 +173,19 @@ fun AddTaskScreen(viewModel: TaskViewModel, onNavigateBack: () -> Unit) {
 @Preview(showBackground = true)
 @Composable
 fun AddTaskScreenPreview() {
+    val mockDao = object : OrganizaiDao {
+        override fun getAllTasks() = MutableStateFlow(emptyList<com.fogueteiras.organizai.data.Task>()).asStateFlow()
+        override suspend fun insertTask(task: com.fogueteiras.organizai.data.Task) {}
+        override suspend fun deleteTask(task: com.fogueteiras.organizai.data.Task) {}
+        override suspend fun updateTask(task: com.fogueteiras.organizai.data.Task) {}
+        override suspend fun updateTaskStatus(taskId: Int, isCompleted: Boolean) {}
+        override fun getAllSubjects() = MutableStateFlow(listOf(Subject("Matemática", 0xFF64B5F6.toInt()))).asStateFlow()
+        override suspend fun insertSubject(subject: Subject) {}
+        override suspend fun deleteSubject(subject: Subject) {}
+        override fun getSubjectByName(name: String) = MutableStateFlow<Subject?>(null).asStateFlow()
+    }
+    val mockViewModel = TaskViewModel(mockDao)
     MaterialTheme {
-        AddTaskScreen()
+        AddTaskScreen(viewModel = mockViewModel, onNavigateBack = {})
     }
 }

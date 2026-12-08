@@ -22,6 +22,7 @@ import com.fogueteiras.organizai.data.repository.LocalAuthDataSource
 import com.fogueteiras.organizai.ui.LoginScreen
 import com.fogueteiras.organizai.ui.LoginViewModel
 import com.fogueteiras.organizai.ui.MainContainerScreen
+import com.fogueteiras.organizai.ui.theme.OrganizaiTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,14 +34,7 @@ class MainActivity : ComponentActivity() {
         val adminSeed = AdminSeed(userDao)
 
         setContent {
-            MaterialTheme(
-                colorScheme = lightColorScheme(
-                    primary = Color(0xFF4CAF50), // Verde Organizaí
-                    onPrimary = Color.White,
-                    surface = Color.White,
-                    background = Color(0xFFF8F9FA)
-                )
-            ) {
+            OrganizaiTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     var loggedInUser by remember { mutableStateOf<User?>(null) }
                     val taskViewModel: TaskViewModel = viewModel(
