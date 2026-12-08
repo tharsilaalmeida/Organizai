@@ -27,8 +27,9 @@ data class Task(
     val title: String,
     val description: String = "",
     val subject: String,
-    val dueDate: String,
+    val dueDate: Long, // Armazenado em milissegundos (Epoch Time)
     val isCompleted: Boolean = false,
     val isPinned: Boolean = false,
-    val colorHex: Int = 0xFF81C784.toInt()
+    val colorHex: Int = 0xFF81C784.toInt(),
+    val priority: Int = 0 // 0: Baixa, 1: Média, 2: Alta
 )
