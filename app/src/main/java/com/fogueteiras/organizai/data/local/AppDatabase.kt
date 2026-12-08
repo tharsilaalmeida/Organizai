@@ -12,7 +12,7 @@ import com.fogueteiras.organizai.data.Subject
 import com.fogueteiras.organizai.data.Task
 import com.fogueteiras.organizai.data.User
 
-@Database(entities = [Task::class, Subject::class, User::class], version = 5, exportSchema = false)
+@Database(entities = [Task::class, Subject::class, User::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun organizaiDao(): OrganizaiDao
     abstract fun userDao(): UserDao
