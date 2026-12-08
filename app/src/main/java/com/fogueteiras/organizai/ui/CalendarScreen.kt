@@ -78,27 +78,35 @@ fun CalendarScreen(viewModel: TaskViewModel) {
 
                 is UiState.Sucesso -> {
                     val tasks = atual.itens
+                    var selectedDate by remember { mutableStateOf(java.time.LocalDate.now()) }
+                    
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(16.dp)
                     ) {
-                        // Seletor de Mês (Simplificado)
+                        // Seletor de Mês Dinâmico
                         Text(
-                            text = "Outubro 2026",
+                            text = "${selectedDate.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${selectedDate.year}",
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(bottom = 16.dp)
                         )
 
-                        // Linha de Dias da Semana
-                        val days = (7..13).toList()
+                        // Linha de Dias da Semana (Semana atual)
+                        val startOfWeek = selectedDate.minusDays(selectedDate.dayOfWeek.value.toLong() % 7)
+                        val days = (0..6).map { startOfWeek.plusDays(it.toLong()) }
+                        
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            items(days) { day ->
-                                DayItem(day = day.toString(), isSelected = day == 10)
+                            items(days) { date ->
+                                DayItem(
+                                    day = date.dayOfMonth.toString(), 
+                                    isSelected = date == selectedDate,
+                                    onClick = { selectedDate = date }
+                                )
                             }
                         }
 
@@ -113,11 +121,21 @@ fun CalendarScreen(viewModel: TaskViewModel) {
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        val dailyTasks = tasks.filter { it.dueDate == "2026-10-10" }
+                        // Filtragem real por data
+                        val dailyTasks = tasks.filter { 
+                            val taskDate = java.time.Instant.ofEpochMilli(it.dueDate)
+                                .atZone(java.time.ZoneId.systemDefault())
+                                .toLocalDate()
+                            taskDate == selectedDate 
+                        }
 
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(dailyTasks) { task ->
-                                TaskItemSimple(task.title, "10:00", Color(task.colorHex))
+                        if (dailyTasks.isEmpty()) {
+                            Text("Nenhuma tarefa para este dia.", color = Color.Gray)
+                        } else {
+                            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(dailyTasks) { task ->
+                                    TaskItemSimple(task.title, "O dia todo", Color(task.colorHex))
+                                }
                             }
                         }
                     }
@@ -128,7 +146,7 @@ fun CalendarScreen(viewModel: TaskViewModel) {
 }
 
 @Composable
-fun DayItem(day: String, isSelected: Boolean) {
+fun DayItem(day: String, isSelected: Boolean, onClick: () -> Unit) {
     val backgroundColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
     val textColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
 
@@ -137,7 +155,7 @@ fun DayItem(day: String, isSelected: Boolean) {
         modifier = Modifier
             .clip(CircleShape)
             .background(backgroundColor)
-            .clickable { /* Selecionar dia */ }
+            .clickable { onClick() }
             .padding(vertical = 12.dp, horizontal = 16.dp)
     ) {
         Text(text = day, fontWeight = FontWeight.Bold, color = textColor)

@@ -10,10 +10,11 @@ Este documento registra como a Inteligência Artificial foi utilizada no desenvo
 - **Padronização de Mensagens:** Refinamento do sistema de tratamento de erros para garantir uma comunicação clara com o usuário.
     - **Mensagem Padrão:** *"Não foi possível carregar os dados. Tente novamente."*
 
-### [Resumo de Contribuições]
-- **Arquitetura:** Sugestão de padrões para Clean Architecture e MVVM.
-- **Código:** Geração de boilerplate para Room Persistence.
-- **UX/UI:** Alinhamento de campos da entidade com os requisitos de interface do Jetpack Compose.
+### [08/12/2026] - Refinamento de UI, Tematização e Persistência Dinâmica
+- **Ingrid (Design):** Prompt utilizado para geração do Design System no Compose, definindo paleta de cores acessível e tipografia padrão Material 3.
+- **Lavinya (Dados & UI):** Prompts para refatoração do `CalendarScreen` para suporte a datas dinâmicas via `java.time` e correção de fluxo de dados entre `ViewModel` e `HomeScreen` para seleção de matérias.
+- **Isadora (Entidades):** Prompt para migração e unificação de campos da entidade `Tarefa` para a entidade `Task`, adicionando prioridade e suporte a timestamps.
+- **Tharsila (Arquitetura):** Prompt para limpeza de arquivos residuais de build e configuração de migração do banco de dados Room para a versão 2.
 
 ---
 *Este log é atualizado a cada nova funcionalidade implementada com suporte de ferramentas de IA.*

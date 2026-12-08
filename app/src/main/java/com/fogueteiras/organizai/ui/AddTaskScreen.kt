@@ -12,19 +12,31 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+import androidx.compose.material.icons.filled.ArrowDropDown
+import com.fogueteiras.organizai.TaskViewModel
+import com.fogueteiras.organizai.data.Subject
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import java.util.Calendar
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddTaskScreen() {
+fun AddTaskScreen(viewModel: TaskViewModel, onNavigateBack: () -> Unit) {
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var date by remember { mutableStateOf("10/10/2026") }
+    var selectedSubject by remember { mutableStateOf<Subject?>(null) }
+    var expanded by remember { mutableStateOf(false) }
+    
+    val subjects by viewModel.subjects.collectAsState()
+    val datePickerState = rememberDatePickerState()
+    var showDatePicker by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Nova Tarefa", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = { /* Voltar */ }) {
+                    IconButton(onClick = onNavigateBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Voltar")
                     }
                 }
@@ -54,6 +66,43 @@ fun AddTaskScreen() {
                 singleLine = true
             )
 
+            // Seletor de Matérias (Correção da observação)
+            Box {
+                OutlinedTextField(
+                    value = selectedSubject?.name ?: "",
+                    onValueChange = {},
+                    label = { Text("Matéria") },
+                    readOnly = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    trailingIcon = {
+                        IconButton(onClick = { expanded = true }) {
+                            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                        }
+                    }
+                )
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    subjects.forEach { subject ->
+                        DropdownMenuItem(
+                            text = { Text(subject.name) },
+                            onClick = {
+                                selectedSubject = subject
+                                expanded = false
+                            }
+                        )
+                    }
+                    if (subjects.isEmpty()) {
+                        DropdownMenuItem(
+                            text = { Text("Nenhuma matéria cadastrada") },
+                            onClick = { expanded = false }
+                        )
+                    }
+                }
+            }
+
             OutlinedTextField(
                 value = description,
                 onValueChange = { description = it },
@@ -63,20 +112,50 @@ fun AddTaskScreen() {
             )
 
             OutlinedTextField(
-                value = date,
-                onValueChange = { date = it },
+                value = if (datePickerState.selectedDateMillis != null) {
+                    val cal = Calendar.getInstance()
+                    cal.timeInMillis = datePickerState.selectedDateMillis!!
+                    "${cal.get(Calendar.DAY_OF_MONTH)}/${cal.get(Calendar.MONTH) + 1}/${cal.get(Calendar.YEAR)}"
+                } else "Selecionar data",
+                onValueChange = {},
                 label = { Text("Data de entrega") },
                 modifier = Modifier.fillMaxWidth(),
                 trailingIcon = {
-                    Icon(Icons.Default.DateRange, contentDescription = "Selecionar Data")
+                    IconButton(onClick = { showDatePicker = true }) {
+                        Icon(Icons.Default.DateRange, contentDescription = "Selecionar Data")
+                    }
                 },
                 readOnly = true
             )
 
+            if (showDatePicker) {
+                DatePickerDialog(
+                    onDismissRequest = { showDatePicker = false },
+                    confirmButton = {
+                        TextButton(onClick = { showDatePicker = false }) {
+                            Text("OK")
+                        }
+                    }
+                ) {
+                    DatePicker(state = datePickerState)
+                }
+            }
+
             Spacer(modifier = Modifier.weight(1f))
 
             Button(
-                onClick = { /* Salvar tarefa */ },
+                onClick = {
+                    if (title.isNotBlank() && selectedSubject != null && datePickerState.selectedDateMillis != null) {
+                        viewModel.addTask(
+                            title = title,
+                            description = description,
+                            subject = selectedSubject!!.name,
+                            color = Color(selectedSubject!!.colorHex),
+                            dueDate = datePickerState.selectedDateMillis!!
+                        )
+                        onNavigateBack()
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),

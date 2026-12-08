@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fogueteiras.organizai.data.Subject
 import com.fogueteiras.organizai.data.Task
 import com.fogueteiras.organizai.data.local.OrganizaiDao
 import com.fogueteiras.organizai.ui.UiState
@@ -19,6 +20,9 @@ class TaskViewModel(private val organizaiDao: OrganizaiDao) : ViewModel() {
 
     private val _estado = MutableStateFlow<UiState>(UiState.Carregando)
     val estado: StateFlow<UiState> = _estado.asStateFlow()
+
+    val subjects: StateFlow<List<Subject>> = organizaiDao.getAllSubjects()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
         carregar()
@@ -63,14 +67,14 @@ class TaskViewModel(private val organizaiDao: OrganizaiDao) : ViewModel() {
         }
     }
 
-    fun addTask(title: String, description: String, subject: String, color: Color) {
+    fun addTask(title: String, description: String, subject: String, color: Color, dueDate: Long) {
         viewModelScope.launch {
             try {
                 val newTask = Task(
                     title = title,
                     description = description,
                     subject = subject,
-                    dueDate = "2026-10-10",
+                    dueDate = dueDate,
                     isCompleted = false,
                     isPinned = false,
                     colorHex = color.toArgb()
