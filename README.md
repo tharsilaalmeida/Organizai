@@ -30,11 +30,12 @@ Uso previsto durante a rotina diária de estudos — em casa, na escola ou em ou
 | Funcionalidade | Status |
 |---|---|
 | Criar uma conta e realizar login | Essencial |
-| Cadastrar materiais de estudo | Essencial |
+| Cadastrar materiais de estudo | **Concluído ✅** |
 | Criar, editar e excluir tarefas | **Concluído ✅** |
 | Marcar tarefas como concluídas | **Concluído ✅** |
 | Visualizar atividades em um calendário | **Concluído ✅** |
 | Acompanhar o progresso das atividades | **Concluído ✅** |
+| Persistência local com Room | **Concluído ✅** |
 
 ## 🛠️ Tecnologias
 
