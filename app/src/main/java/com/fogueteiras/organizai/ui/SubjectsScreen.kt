@@ -1,6 +1,6 @@
-// O que faz: Exibe a tela de matérias e permite adicionar novas matérias.
-// Por que existe: Permite ao estudante visualizar e organizar suas matérias escolares.
-// O que quebra se sumir: A listagem e cadastro de matérias do app deixam de funcionar.
+// O que faz: Exibe a tela de matérias integrada ao TaskViewModel para cadastro e listagem persistida de disciplinas.
+// Por que existe: Permite ao estudante visualizar e cadastrar novas matérias de forma persistente.
+// O que quebra se sumir: A listagem e cadastro de matérias persistidas do app deixam de funcionar.
 
 package com.fogueteiras.organizai.ui
 
@@ -26,13 +26,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fogueteiras.organizai.R
 import com.fogueteiras.organizai.TaskViewModel
 import com.fogueteiras.organizai.data.Subject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SubjectsScreen(viewModel: TaskViewModel, onSubjectClick: (String) -> Unit = {}) {
+fun SubjectsScreen(
+    viewModel: TaskViewModel = viewModel(),
+    onSubjectClick: (String) -> Unit = {}
+) {
     val subjects by viewModel.subjects.collectAsState()
     var showAddSubjectDialog by remember { mutableStateOf(false) }
 
@@ -57,7 +61,7 @@ fun SubjectsScreen(viewModel: TaskViewModel, onSubjectClick: (String) -> Unit = 
             AddSubjectDialog(
                 onDismiss = { showAddSubjectDialog = false },
                 onConfirm = { name, color ->
-                    viewModel.addSubject(name, color)
+                    viewModel.addSubject(Subject(name, color.toArgb()))
                     showAddSubjectDialog = false
                 }
             )
