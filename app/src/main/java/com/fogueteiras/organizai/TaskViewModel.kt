@@ -1,6 +1,6 @@
-// O que faz: Gerencia o estado e as operações de tarefas aplicando os quatro estados (Carregando, Vazio, Erro, Sucesso), edição, pin, descrição e conversão de datas.
-// Por que existe: Separa a lógica de negócios da UI e gerencia persistência de tarefas criadas, editadas e fixadas.
-// O que quebra se sumir: A ViewModel deixa de gerenciar a edição e persistência de tarefas.
+// O que faz: Gerencia o estado e as operações de tarefas e matérias aplicando os quatro estados (Carregando, Vazio, Erro, Sucesso), edição, pin e descrição.
+// Por que existe: Separa a lógica de negócios da UI e gerencia persistência de tarefas e disciplinas.
+// O que quebra se sumir: A ViewModel deixa de gerenciar o fluxo de dados de tarefas e matérias.
 
 package com.fogueteiras.organizai
 
@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fogueteiras.organizai.data.Subject
 import com.fogueteiras.organizai.data.Task
 import com.fogueteiras.organizai.data.local.OrganizaiDao
 import com.fogueteiras.organizai.ui.UiState
@@ -22,6 +23,13 @@ class TaskViewModel(private val organizaiDao: OrganizaiDao) : ViewModel() {
 
     private val _estado = MutableStateFlow<UiState>(UiState.Carregando)
     val estado: StateFlow<UiState> = _estado.asStateFlow()
+
+    val subjects: StateFlow<List<Subject>> = organizaiDao.getAllSubjects()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
     init {
         carregar()
@@ -76,19 +84,33 @@ class TaskViewModel(private val organizaiDao: OrganizaiDao) : ViewModel() {
         }
     }
 
-    fun addTask(title: String, description: String, subject: String, dueDateStr: String, color: Color) {
+    fun addTask(title: String, description: String, subject: String, dueDate: Long, color: Color) {
         viewModelScope.launch {
             try {
                 val newTask = Task(
                     title = title,
                     description = description,
                     subject = subject,
-                    dueDate = parseDateToMillis(dueDateStr),
+                    dueDate = dueDate,
                     isCompleted = false,
                     isPinned = false,
                     colorHex = color.toArgb()
                 )
                 organizaiDao.insertTask(newTask)
+            } catch (e: Exception) {
+                _estado.value = UiState.Erro("Não foi possível carregar os dados. Tente novamente.")
+            }
+        }
+    }
+
+    fun addTask(title: String, description: String, subject: String, dueDateStr: String, color: Color) {
+        addTask(title, description, subject, parseDateToMillis(dueDateStr), color)
+    }
+
+    fun addSubject(subject: Subject) {
+        viewModelScope.launch {
+            try {
+                organizaiDao.insertSubject(subject)
             } catch (e: Exception) {
                 _estado.value = UiState.Erro("Não foi possível carregar os dados. Tente novamente.")
             }
