@@ -1,6 +1,6 @@
-// O que faz: Exibe a tela principal/painel do Organizaí com destaque visual para tarefas fixadas (pinned), banner de estudos e alarme.
-// Por que existe: Facilita a identificação rápida de tarefas importantes fixadas no topo.
-// O que quebra se sumir: A exibição visual e estilização de tarefas fixadas deixa de funcionar.
+// O que faz: Exibe a tela principal/painel do Organizaí com suporte completo a criação e edição de tarefas, data/hora e alarme.
+// Por que existe: Permite ao estudante gerenciar, criar e editar tarefas com campos de data, hora e descrição formatada.
+// O que quebra se sumir: A interface principal, o diálogo de criação e o fluxo de edição de tarefas deixam de funcionar.
 
 package com.fogueteiras.organizai.ui
 
@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -37,12 +38,15 @@ import androidx.core.app.NotificationCompat
 import com.fogueteiras.organizai.R
 import com.fogueteiras.organizai.TaskViewModel
 import com.fogueteiras.organizai.data.Task
+import java.text.SimpleDateFormat
+import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(viewModel: TaskViewModel, onOpenDrawer: () -> Unit = {}) {
     val estado by viewModel.estado.collectAsState()
     var showAddDialog by remember { mutableStateOf(false) }
+    var taskToEdit by remember { mutableStateOf<Task?>(null) }
     var selectedTaskForDetails by remember { mutableStateOf<Task?>(null) }
 
     if (selectedTaskForDetails != null) {
@@ -50,8 +54,9 @@ fun HomeScreen(viewModel: TaskViewModel, onOpenDrawer: () -> Unit = {}) {
             task = selectedTaskForDetails!!,
             viewModel = viewModel,
             onBack = { selectedTaskForDetails = null },
-            onEdit = { _ ->
+            onEdit = { task ->
                 selectedTaskForDetails = null
+                taskToEdit = task
                 showAddDialog = true
             }
         )
@@ -75,7 +80,10 @@ fun HomeScreen(viewModel: TaskViewModel, onOpenDrawer: () -> Unit = {}) {
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { showAddDialog = true },
+                onClick = {
+                    taskToEdit = null
+                    showAddDialog = true
+                },
                 shape = RoundedCornerShape(20.dp),
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -85,13 +93,27 @@ fun HomeScreen(viewModel: TaskViewModel, onOpenDrawer: () -> Unit = {}) {
         }
     ) { innerPadding ->
         if (showAddDialog) {
-            val subjects by viewModel.subjects.collectAsState()
             AddTaskDialog(
-                subjects = subjects,
-                onDismiss = { showAddDialog = false },
-                onConfirm = { title, description, subject, color, dueDate ->
-                    viewModel.addTask(title, description, subject, color, dueDate)
+                taskToEdit = taskToEdit,
+                onDismiss = {
                     showAddDialog = false
+                    taskToEdit = null
+                },
+                onConfirm = { title, description, subject, dueDateStr, color ->
+                    if (taskToEdit != null) {
+                        val updated = taskToEdit!!.copy(
+                            title = title,
+                            description = description,
+                            subject = subject,
+                            dueDate = parseDateToMillis(dueDateStr),
+                            colorHex = color.toArgb()
+                        )
+                        viewModel.updateTask(updated)
+                    } else {
+                        viewModel.addTask(title, description, subject, dueDateStr, color)
+                    }
+                    showAddDialog = false
+                    taskToEdit = null
                 }
             )
         }
@@ -250,25 +272,41 @@ fun MensagemCentral(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddTaskDialog(
-    subjects: List<com.fogueteiras.organizai.data.Subject>,
+    taskToEdit: Task? = null,
     onDismiss: () -> Unit,
-    onConfirm: (String, String, String, Color, Long) -> Unit
+    onConfirm: (String, String, String, String, Color) -> Unit
 ) {
-    var title by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var selectedSubject by remember { mutableStateOf(subjects.firstOrNull()) }
+    var title by remember { mutableStateOf(taskToEdit?.title ?: "") }
+    var description by remember { mutableStateOf(taskToEdit?.description ?: "") }
+    var selectedSubject by remember { mutableStateOf(taskToEdit?.subject ?: "Matemática") }
     
-    val datePickerState = rememberDatePickerState()
-    var showDatePicker by remember { mutableStateOf(false) }
+    val initialDateStr = remember {
+        if (taskToEdit != null) {
+            try {
+                val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+                formatter.format(Date(taskToEdit.dueDate))
+            } catch (_: Exception) {
+                "2026-10-15 14:00"
+            }
+        } else {
+            "2026-10-15 14:00"
+        }
+    }
+    var dueDate by remember { mutableStateOf(initialDateStr) }
 
+    val subjectsList = listOf("Matemática", "Português", "História", "Geografia", "Física", "Química", "Biologia", "Inglês")
     val colors = listOf(Color(0xFF4CAF50), Color(0xFFFFD54F), Color(0xFF64B5F6), Color(0xFFFF8A65))
-    var selectedColor by remember { mutableStateOf(colors[0]) }
+
+    val initialColor = remember {
+        if (taskToEdit != null) Color(taskToEdit.colorHex) else colors[0]
+    }
+    var selectedColor by remember { mutableStateOf(initialColor) }
     val context = LocalContext.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
-        title = { Text("Nova Tarefa", fontWeight = FontWeight.Bold) },
+        title = { Text(if (taskToEdit != null) "Editar Tarefa" else "Nova Tarefa & Alarme", fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier
@@ -286,40 +324,18 @@ fun AddTaskDialog(
                 )
 
                 OutlinedTextField(
-                    value = if (datePickerState.selectedDateMillis != null) {
-                        val cal = java.util.Calendar.getInstance()
-                        cal.timeInMillis = datePickerState.selectedDateMillis!!
-                        "${cal.get(java.util.Calendar.DAY_OF_MONTH)}/${cal.get(java.util.Calendar.MONTH) + 1}/${cal.get(java.util.Calendar.YEAR)}"
-                    } else "Selecionar Data",
-                    onValueChange = {},
-                    label = { Text("Data de Entrega") },
+                    value = dueDate,
+                    onValueChange = { dueDate = it },
+                    label = { Text("Data e Hora do Alarme (AAAA-MM-DD HH:MM)") },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth(),
-                    readOnly = true,
-                    trailingIcon = {
-                        IconButton(onClick = { showDatePicker = true }) {
-                            Icon(Icons.Default.NotificationsActive, contentDescription = null)
-                        }
-                    }
+                    singleLine = true
                 )
-
-                if (showDatePicker) {
-                    DatePickerDialog(
-                        onDismissRequest = { showDatePicker = false },
-                        confirmButton = {
-                            TextButton(onClick = { showDatePicker = false }) {
-                                Text("OK")
-                            }
-                        }
-                    ) {
-                        DatePicker(state = datePickerState)
-                    }
-                }
 
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Descrição") },
+                    label = { Text("Descrição (*negrito*, _itálico_, -sublinhado-)") },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -327,39 +343,78 @@ fun AddTaskDialog(
                     maxLines = Int.MAX_VALUE
                 )
 
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Formatar:", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                    FilledTonalIconButton(
+                        onClick = { description += "*texto*" },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Text("B", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+
+                    FilledTonalIconButton(
+                        onClick = { description += "_texto_" },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Text("I", fontStyle = FontStyle.Italic, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
+
+                    FilledTonalIconButton(
+                        onClick = { description += "-texto-" },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Text("U", textDecoration = TextDecoration.Underline, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+
                 Text("Selecione a Matéria:", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
 
                 androidx.compose.foundation.lazy.LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(subjects) { subj ->
+                    items(subjectsList.size) { index ->
+                        val subj = subjectsList[index]
                         FilterChip(
                             selected = selectedSubject == subj,
-                            onClick = { 
-                                selectedSubject = subj
-                                selectedColor = Color(subj.colorHex)
-                            },
-                            label = { Text(subj.name) }
+                            onClick = { selectedSubject = subj },
+                            label = { Text(subj) }
                         )
                     }
                 }
-                
-                if (subjects.isEmpty()) {
-                    Text("Nenhuma matéria cadastrada", color = Color.Gray, fontSize = 12.sp)
+
+                Text("Cor do Marcador:", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    colors.forEach { color ->
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(color)
+                                .clickable { selectedColor = color }
+                                .let {
+                                    if (selectedColor == color) it.background(Color.Black.copy(alpha = 0.25f), CircleShape) else it
+                                }
+                        )
+                    }
                 }
             }
         },
         confirmButton = {
             Button(
                 onClick = {
-                    if (title.isNotBlank() && selectedSubject != null && datePickerState.selectedDateMillis != null) {
-                        onConfirm(title, description, selectedSubject!!.name, selectedColor, datePickerState.selectedDateMillis!!)
+                    if (title.isNotBlank()) {
+                        showTaskNotification(context, title, dueDate)
+                        onConfirm(title, description, selectedSubject, dueDate, selectedColor)
                     }
                 },
-                shape = RoundedCornerShape(16.dp),
-                enabled = title.isNotBlank() && selectedSubject != null && datePickerState.selectedDateMillis != null
+                shape = RoundedCornerShape(16.dp)
             ) {
-                Text("Adicionar")
+                Text(if (taskToEdit != null) "Salvar Alterações" else "Adicionar & Agendar")
             }
         },
         dismissButton = {
@@ -368,6 +423,16 @@ fun AddTaskDialog(
             }
         }
     )
+}
+
+fun parseDateToMillis(dateStr: String): Long {
+    return try {
+        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+        val date = formatter.parse(dateStr.trim())
+        date?.time ?: System.currentTimeMillis()
+    } catch (_: Exception) {
+        System.currentTimeMillis()
+    }
 }
 
 fun parseWhatsAppStyle(text: String): AnnotatedString {
