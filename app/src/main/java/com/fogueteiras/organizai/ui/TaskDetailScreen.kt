@@ -1,6 +1,6 @@
-// O que faz: Exibe os detalhes completos de uma tarefa, com opções de editar, excluir e fixar no topo conectado ao ViewModel.
-// Por que existe: Permite ao estudante revisar anotações detalhadas e gerenciar o estado persistido da tarefa.
-// O que quebra se sumir: A tela de detalhes e gerenciamento de tarefas individuais deixa de funcionar.
+// O que faz: Exibe os detalhes completos de uma tarefa com feedback reativo em tempo real para conclusão e pin.
+// Por que existe: Garante que alterações de estado (concluir/fixar) sejam refletidas instantaneamente na tela de detalhes.
+// O que quebra se sumir: A reatividade visual imediata nos detalhes da tarefa deixa de funcionar.
 
 package com.fogueteiras.organizai.ui
 
@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fogueteiras.organizai.TaskViewModel
 import com.fogueteiras.organizai.data.Task
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,6 +32,17 @@ fun TaskDetailScreen(
     onBack: () -> Unit,
     onEdit: (Task) -> Unit
 ) {
+    val estado by viewModel.estado.collectAsState()
+    val tasks = (estado as? UiState.Sucesso)?.itens ?: emptyList()
+    val currentTask = tasks.find { it.id == task.id } ?: task
+
+    val formattedDate = try {
+        val formatter = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+        formatter.format(Date(currentTask.dueDate))
+    } catch (_: Exception) {
+        currentTask.dueDate.toString()
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -39,15 +53,15 @@ fun TaskDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { viewModel.togglePinTask(task) }) {
+                    IconButton(onClick = { viewModel.togglePinTask(currentTask) }) {
                         Icon(
                             Icons.Default.PushPin,
                             contentDescription = "Fixar no topo",
-                            tint = if (task.isPinned) MaterialTheme.colorScheme.primary else LocalContentColor.current
+                            tint = if (currentTask.isPinned) MaterialTheme.colorScheme.primary else LocalContentColor.current
                         )
                     }
                     IconButton(onClick = {
-                        viewModel.deleteTask(task)
+                        viewModel.deleteTask(currentTask)
                         onBack()
                     }) {
                         Icon(Icons.Default.Delete, contentDescription = "Excluir", tint = MaterialTheme.colorScheme.error)
@@ -57,7 +71,7 @@ fun TaskDetailScreen(
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { onEdit(task) },
+                onClick = { onEdit(currentTask) },
                 icon = { Icon(Icons.Default.Edit, contentDescription = null) },
                 text = { Text("Editar Tarefa") },
                 shape = RoundedCornerShape(16.dp)
@@ -70,7 +84,7 @@ fun TaskDetailScreen(
                 .fillMaxSize()
                 .padding(24.dp)
         ) {
-            if (task.isPinned) {
+            if (currentTask.isPinned) {
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(8.dp),
@@ -87,7 +101,7 @@ fun TaskDetailScreen(
             }
 
             Text(
-                text = task.title,
+                text = currentTask.title,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.primary
@@ -101,7 +115,7 @@ fun TaskDetailScreen(
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
-                        text = "Matéria: ${task.subject}",
+                        text = "Matéria: ${currentTask.subject}",
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
@@ -112,7 +126,7 @@ fun TaskDetailScreen(
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
-                        text = "Prazo: ${task.dueDate}",
+                        text = "Prazo: $formattedDate",
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
@@ -131,7 +145,7 @@ fun TaskDetailScreen(
             Spacer(modifier = Modifier.height(8.dp))
             
             Text(
-                text = parseWhatsAppStyle(task.description.ifBlank { "Nenhuma descrição fornecida." }),
+                text = parseWhatsAppStyle(currentTask.description.ifBlank { "Nenhuma descrição fornecida." }),
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -143,11 +157,11 @@ fun TaskDetailScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Checkbox(
-                    checked = task.isCompleted,
-                    onCheckedChange = { viewModel.toggleTaskCompletion(task) }
+                    checked = currentTask.isCompleted,
+                    onCheckedChange = { viewModel.toggleTaskCompletion(currentTask) }
                 )
                 Text(
-                    text = if (task.isCompleted) "Tarefa concluída" else "Marcar como concluída",
+                    text = if (currentTask.isCompleted) "Tarefa concluída" else "Marcar como concluída",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(start = 8.dp)
